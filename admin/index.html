@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অ্যাডমিন ড্যাশবোর্ড - গল্পকথা</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #8B1A4A;
+      --primary-dark: #5E0F32;
+      --primary-light: #C4527A;
+      --accent: #D4A842;
+      --bg: #F7F0F4;
+      --sidebar-bg: #1A0A12;
+      --card: #FFFFFF;
+      --text: #2D1520;
+      --text-muted: #7A5968;
+      --border: #EDD9E5;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      --font: 'Hind Siliguri', sans-serif;
+      --radius: 14px;
+      --shadow: 0 2px 16px rgba(139,26,74,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: var(--font); cursor: pointer; }
+    input, textarea, select { font-family: var(--font); }
+
+    /* ===== LOGIN PAGE ===== */
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, #C4527A 100%);
+    }
+    .login-box {
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .login-logo { font-size: 36px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .login-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 36px; }
+    .login-icon { font-size: 48px; margin-bottom: 16px; }
+    .form-group { margin-bottom: 20px; text-align: left; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.3px; }
+    .form-input {
+      width: 100%; padding: 14px 18px;
+      border: 2px solid var(--border); border-radius: 10px;
+      font-size: 15px; outline: none;
+      transition: border-color 0.2s;
+      color: var(--text);
+    }
+    .form-input:focus { border-color: var(--primary); }
+    .btn-login {
+      width: 100%; padding: 15px;
+      background: var(--primary); color: white;
+      border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 600;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+    .btn-login:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .login-error { color: var(--danger); font-size: 13px; margin-top: 12px; display: none; }
+
+    /* ===== ADMIN LAYOUT ===== */
+    .admin-layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .admin-sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+    .sidebar-header {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-logo { font-size: 22px; font-weight: 700; color: #C4527A; }
+    .sidebar-role { font-size: 11px; opacity: 0.5; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .nav-section-label {
+      font-size: 10px; letter-spacing: 1.5px;
+      text-transform: uppercase; opacity: 0.4;
+      padding: 12px 12px 8px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      color: rgba(255,255,255,0.65);
+      cursor: pointer; transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+    .nav-item.active { background: var(--primary); color: white; }
+    .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+    .nav-badge {
+      margin-left: auto; background: var(--primary-light);
+      color: white; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 50px;
+    }
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-logout {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 14px;
+      background: rgba(239,68,68,0.15); color: #FCA5A5;
+      border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { background: rgba(239,68,68,0.25); }
+
+    /* Main Content */
+    .admin-main {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .admin-topbar {
+      background: white;
+      padding: 0 32px;
+      height: 66px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .topbar-title { font-size: 18px; font-weight: 700; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .topbar-site-link {
+      padding: 8px 18px; border-radius: 50px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      font-size: 13px; font-weight: 600; color: var(--primary);
+      transition: all 0.2s;
+    }
+    .topbar-site-link:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .admin-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--primary); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px;
+    }
+    .menu-toggle {
+      display: none; background: none; border: none;
+      font-size: 22px; color: var(--primary);
+    }
+
+    /* Content Area */
+    .admin-content { padding: 32px; flex: 1; }
+
+    /* ===== PAGES ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== STATS CARDS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: white; border-radius: var(--radius);
+      padding: 24px; box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+    .stat-card.red::before { background: var(--primary); }
+    .stat-card.gold::before { background: var(--accent); }
+    .stat-card.green::before { background: var(--success); }
+    .stat-card.blue::before { background: var(--info); }
+    .stat-icon { font-size: 32px; margin-bottom: 12px; }
+    .stat-value { font-size: 32px; font-weight: 700; color: var(--text); line-height: 1; }
+    .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .stat-change { font-size: 12px; margin-top: 8px; font-weight: 600; }
+    .stat-change.up { color: var(--success); }
+    .stat-change.down { color: var(--danger); }
+
+    /* ===== SECTION CARD ===== */
+    .section-card {
+      background: white; border-radius: var(--radius);
+      padding: 28px; box-shadow: var(--shadow);
+      border: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .section-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-card-title { font-size: 16px; font-weight: 700; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      padding: 10px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; border: none;
+      transition: all 0.2s; display: inline-flex;
+      align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { filter: brightness(0.9); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { filter: brightness(0.9); }
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 2px solid var(--border); }
+    th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:hover { background: #FFF5F8; }
+    tbody tr:last-child { border-bottom: none; }
+    td { padding: 14px 16px; font-size: 14px; vertical-align: middle; }
+    .td-title { font-weight: 600; max-width: 200px; }
+    .td-title span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .td-actions { display: flex; gap: 8px; }
+
+    /* Status badges */
+    .status { padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+    .status-published { background: #DCFCE7; color: #166534; }
+    .status-draft { background: #FEF3C7; color: #92400E; }
+
+    /* ===== FORM ===== */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-full { grid-column: 1 / -1; }
+    .input-field {
+      width: 100%; padding: 12px 16px;
+      border: 2px solid var(--border); border-radius: 10px;
+      font-size: 14px; color: var(--text); outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: var(--primary); }
+    textarea.input-field { resize: vertical; min-height: 120px; }
+    .story-editor { min-height: 300px; }
+    .input-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(26,10,18,0.7); z-index: 200;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: white; border-radius: 20px;
+      padding: 32px; width: 100%; max-width: 720px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+      animation: modalIn 0.25s ease;
+    }
+    .modal-sm { max-width: 420px; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: none; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close { background: none; border: none; font-size: 22px; color: var(--text-muted); padding: 4px; }
+    .modal-close:hover { color: var(--primary); }
+
+    /* ===== CATEGORY PAGE ===== */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .cat-card {
+      background: var(--bg); border-radius: var(--radius);
+      padding: 20px; border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .cat-card:hover { border-color: var(--primary-light); background: #FFF0F5; }
+    .cat-card-left { display: flex; align-items: center; gap: 12px; }
+    .cat-icon { font-size: 28px; }
+    .cat-name { font-weight: 700; font-size: 15px; }
+    .cat-count { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .cat-actions { display: flex; gap: 8px; }
+
+    /* ===== SETTINGS ===== */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-info h4 { font-size: 14px; font-weight: 600; }
+    .setting-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .toggle {
+      width: 44px; height: 24px;
+      background: var(--border); border-radius: 50px;
+      position: relative; cursor: pointer; border: none;
+      transition: background 0.25s;
+    }
+    .toggle.on { background: var(--success); }
+    .toggle::after {
+      content: ''; position: absolute;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: white; top: 3px; left: 3px;
+      transition: left 0.25s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .toggle.on::after { left: 23px; }
+
+    /* ===== CHART ===== */
+    .chart-bars {
+      display: flex; align-items: flex-end; gap: 8px;
+      height: 120px; padding: 0 4px;
+    }
+    .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .chart-bar {
+      width: 100%; border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, var(--primary), var(--primary-light));
+      transition: height 0.5s ease; min-height: 4px;
+    }
+    .chart-bar-label { font-size: 10px; color: var(--text-muted); }
+
+    /* ===== TOAST ===== */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 500; display: flex; flex-direction: column; gap: 8px; }
+    .toast-item {
+      background: white; border-radius: 12px; padding: 14px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); font-size: 14px;
+      display: flex; align-items: center; gap: 10px;
+      animation: toastIn 0.3s ease; border-left: 4px solid var(--success);
+      max-width: 320px;
+    }
+    .toast-item.error { border-left-color: var(--danger); }
+    .toast-item.warning { border-left-color: var(--warning); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+
+    /* ===== CONFIRM DIALOG ===== */
+    .confirm-btns { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 16px; margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; }
+
+    /* ===== SEARCH BAR ===== */
+    .search-bar {
+      display: flex; gap: 12px; margin-bottom: 20px;
+    }
+    .search-input {
+      flex: 1; padding: 10px 16px;
+      border: 2px solid var(--border); border-radius: 10px;
+      font-size: 14px; outline: none; transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .cat-grid { grid-template-columns: 1fr 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .admin-sidebar { transform: translateX(-100%); }
+      .admin-sidebar.open { transform: translateX(0); }
+      .admin-main { margin-left: 0; }
+      .menu-toggle { display: block; }
+      .admin-content { padding: 20px 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: 1fr; }
+      .modal { margin: 16px; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================
+     LOGIN PAGE
+============================= -->
+<div id="loginPage" class="login-page">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <div class="login-logo">গল্পকথা</div>
+    <div class="login-subtitle">অ্যাডমিন প্যানেলে লগইন করুন</div>
+
+    <div class="form-group">
+      <label class="form-label">ইউজারনেম</label>
+      <input type="text" class="form-input" id="loginUser" placeholder="admin" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">পাসওয়ার্ড</label>
+      <input type="password" class="form-input" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="btn-login" onclick="doLogin()">লগইন করুন →</button>
+    <div class="login-error" id="loginError">❌ ইউজারনেম বা পাসওয়ার্ড ভুল!</div>
+    <div style="font-size:12px;color:#aaa;margin-top:20px;">ডিফল্ট: admin / admin123</div>
+  </div>
+</div>
+
+<!-- ============================
+     ADMIN PANEL
+============================= -->
+<div id="adminPanel" class="admin-layout" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">গল্পকথা</div>
+      <div class="sidebar-role">Admin Panel</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">মেইন</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="icon">📊</span> ড্যাশবোর্ড
+      </div>
+      <div class="nav-item" onclick="showPage('stories', this)">
+        <span class="icon">📖</span> গল্প ম্যানেজ
+        <span class="nav-badge" id="storyBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('addStory', this)">
+        <span class="icon">✍️</span> নতুন গল্প লিখুন
+      </div>
+      <div class="nav-section-label">ক্যাটাগরি</div>
+      <div class="nav-item" onclick="showPage('categories', this)">
+        <span class="icon">🏷️</span> ক্যাটাগরি
+      </div>
+      <div class="nav-section-label">সেটিংস</div>
+      <div class="nav-item" onclick="showPage('settings', this)">
+        <span class="icon">⚙️</span> সেটিংস
+      </div>
+      <div class="nav-item" onclick="window.open('index.html','_blank')">
+        <span class="icon">🌐</span> সাইট দেখুন
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">
+        🚪 লগআউট
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="topbarTitle">ড্যাশবোর্ড</div>
+      </div>
+      <div class="topbar-right">
+        <a href="index.html" target="_blank" class="topbar-site-link">🌐 সাইট দেখুন</a>
+        <div class="admin-avatar">অ</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content">
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card red">
+            <div class="stat-icon">📖</div>
+            <div class="stat-value" id="totalStories">0</div>
+            <div class="stat-label">মোট গল্প</div>
+            <div class="stat-change up">↑ এই মাসে যোগ হয়েছে</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-icon">👁️</div>
+            <div class="stat-value">৪৮,২৩৪</div>
+            <div class="stat-label">মোট ভিউ</div>
+            <div class="stat-change up">↑ ১২% বৃদ্ধি</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-value" id="totalCats">0</div>
+            <div class="stat-label">ক্যাটাগরি</div>
+            <div class="stat-change up">সক্রিয়</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="todayDate">—</div>
+            <div class="stat-label">আজকের তারিখ</div>
+            <div class="stat-change up">বাংলাদেশ সময়</div>
+          </div>
+        </div>
+
+        <!-- Chart + Recent -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+          <!-- Views Chart -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">📈 সাপ্তাহিক ভিউ</div>
+            </div>
+            <div class="chart-bars" id="viewsChart"></div>
+          </div>
+
+          <!-- Quick Add -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">⚡ দ্রুত গল্প যোগ</div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label">গল্পের শিরোনাম</label>
+              <input type="text" class="input-field" id="quickTitle" placeholder="গল্পের নাম লিখুন...">
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label">ক্যাটাগরি</label>
+              <select class="input-field" id="quickCat">
+                <option>রোমান্টিক</option>
+                <option>প্রথম প্রেম</option>
+                <option>বিচ্ছেদ</option>
+                <option>পুনর্মিলন</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">সংক্ষিপ্ত বিবরণ</label>
+              <textarea class="input-field" id="quickExcerpt" rows="3" placeholder="গল্পের সারসংক্ষেপ..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="quickAddStory()" style="width:100%;">✍️ ড্রাফট হিসেবে যোগ করুন</button>
+          </div>
+        </div>
+
+        <!-- Recent Stories -->
+        <div class="section-card" style="margin-top:0;">
+          <div class="section-card-header">
+            <div class="section-card-title">🕐 সাম্প্রতিক গল্প</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('stories', document.querySelector('.nav-item:nth-child(2)'))">সব দেখুন</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>শিরোনাম</th>
+                  <th>লেখক</th>
+                  <th>ক্যাটাগরি</th>
+                  <th>ভিউ</th>
+                  <th>স্ট্যাটাস</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="recentStoriesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== STORIES PAGE ===== -->
+      <div class="page" id="page-stories">
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">📖 সকল গল্প (<span id="storyCount">0</span>)</div>
+            <button class="btn btn-primary btn-sm" onclick="showPage('addStory', null)">➕ নতুন গল্প</button>
+          </div>
+          <div class="search-bar">
+            <input type="text" class="search-input" id="storySearch" placeholder="🔍 গল্প খুঁজুন..." oninput="filterStories()">
+            <select class="input-field" style="width:160px;" id="catFilter" onchange="filterStories()">
+              <option value="">সব ক্যাটাগরি</option>
+              <option>রোমান্টিক</option>
+              <option>প্রথম প্রেম</option>
+              <option>বিচ্ছেদ</option>
+              <option>পুনর্মিলন</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>শিরোনাম</th>
+                  <th>লেখক</th>
+                  <th>ক্যাটাগরি</th>
+                  <th>ভিউ</th>
+                  <th>পড়ার সময়</th>
+                  <th>স্ট্যাটাস</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="allStoriesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ADD/EDIT STORY PAGE ===== -->
+      <div class="page" id="page-addStory">
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title" id="storyFormTitle">✍️ নতুন গল্প লিখুন</div>
+          </div>
+          <input type="hidden" id="editStoryId">
+          <div class="form-grid">
+            <div>
+              <label class="form-label">গল্পের শিরোনাম *</label>
+              <input type="text" class="input-field" id="storyTitle" placeholder="গল্পের শিরোনাম লিখুন...">
+            </div>
+            <div>
+              <label class="form-label">লেখকের নাম *</label>
+              <input type="text" class="input-field" id="storyAuthor" placeholder="লেখকের নাম">
+            </div>
+            <div>
+              <label class="form-label">ক্যাটাগরি *</label>
+              <select class="input-field" id="storyCategory">
+                <option>রোমান্টিক</option>
+                <option>প্রথম প্রেম</option>
+                <option>বিচ্ছেদ</option>
+                <option>পুনর্মিলন</option>
+                <option>দূরের প্রেম</option>
+                <option>পারিবারিক</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">পড়ার সময়</label>
+              <input type="text" class="input-field" id="storyReadTime" placeholder="যেমন: ৮ মিনিট">
+            </div>
+            <div>
+              <label class="form-label">থাম্বনেইল URL</label>
+              <input type="text" class="input-field" id="storyThumb" placeholder="https://...">
+              <div class="input-hint">ছবির লিংক দিন। খালি রাখলে ডিফল্ট ছবি ব্যবহার হবে।</div>
+            </div>
+            <div>
+              <label class="form-label">ট্যাগ (কমা দিয়ে আলাদা করুন)</label>
+              <input type="text" class="input-field" id="storyTags" placeholder="প্রেম, বৃষ্টি, প্রথম প্রেম">
+            </div>
+            <div class="form-full">
+              <label class="form-label">সংক্ষিপ্ত বিবরণ *</label>
+              <textarea class="input-field" id="storyExcerpt" rows="3" placeholder="গল্পের সারসংক্ষেপ (হোমপেজে দেখা যাবে)..."></textarea>
+            </div>
+            <div class="form-full">
+              <label class="form-label">গল্পের বিষয়বস্তু *</label>
+              <textarea class="input-field story-editor" id="storyContent" placeholder="এখানে গল্প লিখুন... (HTML সাপোর্টেড: &lt;p&gt;, &lt;b&gt;, &lt;i&gt;, &lt;br&gt;)"></textarea>
+            </div>
+            <div>
+              <label class="form-label">স্ট্যাটাস</label>
+              <select class="input-field" id="storyStatus">
+                <option value="published">প্রকাশিত</option>
+                <option value="draft">ড্রাফট</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">ফিচার্ড করবেন?</label>
+              <select class="input-field" id="storyFeatured">
+                <option value="false">না</option>
+                <option value="true">হ্যাঁ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="showPage('stories', null)">বাতিল</button>
+            <button class="btn btn-success" onclick="saveStory()">💾 গল্প সংরক্ষণ করুন</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CATEGORIES PAGE ===== -->
+      <div class="page" id="page-categories">
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">🏷️ ক্যাটাগরি ম্যানেজমেন্ট</div>
+            <button class="btn btn-primary btn-sm" onclick="openAddCatModal()">➕ নতুন ক্যাটাগরি</button>
+          </div>
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS PAGE ===== -->
+      <div class="page" id="page-settings">
+        <div class="settings-grid">
+
+          <!-- Site Settings -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">🌐 সাইট সেটিংস</div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">সাইটের নাম</label>
+              <input type="text" class="input-field" value="গল্পকথা" id="siteName">
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">ট্যাগলাইন</label>
+              <input type="text" class="input-field" value="বাংলা রোমান্টিক গল্পের ঠিকানা" id="siteTagline">
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">প্রতি পেজে গল্পের সংখ্যা</label>
+              <input type="number" class="input-field" value="10" id="perPage">
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">💾 সেটিংস সংরক্ষণ করুন</button>
+          </div>
+
+          <!-- Password Change -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">🔐 পাসওয়ার্ড পরিবর্তন</div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">বর্তমান পাসওয়ার্ড</label>
+              <input type="password" class="input-field" id="currentPass" placeholder="••••••••">
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">নতুন পাসওয়ার্ড</label>
+              <input type="password" class="input-field" id="newPass" placeholder="••••••••">
+            </div>
+            <div class="form-group" style="margin-bottom:20px;">
+              <label class="form-label">পাসওয়ার্ড নিশ্চিত করুন</label>
+              <input type="password" class="input-field" id="confirmPass" placeholder="••••••••">
+            </div>
+            <button class="btn btn-warning" onclick="changePassword()">🔑 পাসওয়ার্ড পরিবর্তন করুন</button>
+          </div>
+
+          <!-- Feature Toggles -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">⚡ ফিচার সেটিংস</div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>সার্চ ফিচার</h4>
+                <p>সাইটে সার্চ বক্স দেখাবে</p>
+              </div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>রিডিং প্রোগ্রেস বার</h4>
+                <p>গল্প পড়ার সময় প্রোগ্রেস দেখাবে</p>
+              </div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>শেয়ার বাটন</h4>
+                <p>Facebook, WhatsApp শেয়ার বাটন</p>
+              </div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>অ্যাড দেখানো</h4>
+                <p>Adsterra অ্যাড স্লট সক্রিয়</p>
+              </div>
+              <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+            </div>
+          </div>
+
+          <!-- Adsterra Settings -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <div class="section-card-title">📢 Adsterra সেটিংস</div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">Publisher ID / Zone Key</label>
+              <input type="text" class="input-field" placeholder="আপনার Adsterra Key এখানে">
+              <div class="input-hint">Adsterra ড্যাশবোর্ড থেকে কপি করুন</div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">Header Banner Script</label>
+              <textarea class="input-field" rows="3" placeholder="&lt;script&gt;...&lt;/script&gt;"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:20px;">
+              <label class="form-label">Popunder Script</label>
+              <textarea class="input-field" rows="3" placeholder="&lt;script&gt;...&lt;/script&gt;"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('✅ Adsterra সেটিংস সংরক্ষণ করা হয়েছে!')">💾 সংরক্ষণ করুন</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /admin-layout -->
+
+<!-- ===== ADD CATEGORY MODAL ===== -->
+<div class="modal-overlay" id="addCatModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">➕ নতুন ক্যাটাগরি</div>
+      <button class="modal-close" onclick="closeModal('addCatModal')">✕</button>
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label class="form-label">ক্যাটাগরির নাম *</label>
+      <input type="text" class="input-field" id="newCatName" placeholder="যেমন: ভৌতিক">
+    </div>
+    <div class="form-group" style="margin-bottom:20px;">
+      <label class="form-label">ইমোজি আইকন</label>
+      <input type="text" class="input-field" id="newCatIcon" placeholder="যেমন: 👻">
+    </div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('addCatModal')">বাতিল</button>
+      <button class="btn btn-primary" onclick="addCategory()">✅ যোগ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONFIRM DELETE MODAL ===== -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">⚠️ নিশ্চিত করুন</div>
+      <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+    </div>
+    <p style="color:var(--text-muted); font-size:15px; line-height:1.7;">আপনি কি সত্যিই এই গল্পটি মুছে ফেলতে চান? এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।</p>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">না, রাখুন</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">🗑️ হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar overlay for mobile -->
+<div id="sidebarOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;" onclick="toggleSidebar()"></div>
+
+<script src="js/stories.js"></script>
+<script>
+// ===== AUTH =====
+const ADMIN_USER = 'admin';
+let adminPassword = localStorage.getItem('gk_password') || 'admin123';
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (u === ADMIN_USER && p === adminPassword) {
+    sessionStorage.setItem('gk_logged', '1');
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'flex';
+    initDashboard();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function doLogout() {
+  sessionStorage.removeItem('gk_logged');
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+// Check if already logged in
+if (sessionStorage.getItem('gk_logged')) {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'flex';
+  setTimeout(initDashboard, 100);
+}
+
+// ===== DATA (localStorage) =====
+function getStories() {
+  const saved = localStorage.getItem('gk_stories');
+  if (saved) return JSON.parse(saved);
+  // First time: use sample data
+  localStorage.setItem('gk_stories', JSON.stringify(storiesData));
+  return storiesData;
+}
+
+function saveStories(data) {
+  localStorage.setItem('gk_stories', JSON.stringify(data));
+}
+
+function getCats() {
+  const saved = localStorage.getItem('gk_cats');
+  if (saved) return JSON.parse(saved);
+  localStorage.setItem('gk_cats', JSON.stringify(categories));
+  return categories;
+}
+
+function saveCats(data) {
+  localStorage.setItem('gk_cats', JSON.stringify(data));
+}
+
+// ===== PAGE NAVIGATION =====
+function showPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name)?.classList.add('active');
+
+  if (navEl) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navEl.classList.add('active');
+  }
+
+  const titles = { dashboard: 'ড্যাশবোর্ড', stories: 'গল্প ম্যানেজ', addStory: 'নতুন গল্প', categories: 'ক্যাটাগরি', settings: 'সেটিংস' };
+  document.getElementById('topbarTitle').textContent = titles[name] || name;
+
+  if (name === 'stories') renderStoriesTable();
+  if (name === 'categories') renderCatGrid();
+  if (name === 'addStory') resetStoryForm();
+
+  // Close mobile sidebar
+  if (window.innerWidth <= 768) {
+    document.getElementById('adminSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').style.display = 'none';
+  }
+}
+
+// ===== DASHBOARD INIT =====
+function initDashboard() {
+  const stories = getStories();
+  const cats = getCats();
+
+  document.getElementById('totalStories').textContent = stories.length;
+  document.getElementById('totalCats').textContent = cats.length;
+  document.getElementById('storyBadge').textContent = stories.length;
+  document.getElementById('storyCount').textContent = stories.length;
+
+  // Today's date in Bangla
+  const d = new Date();
+  const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতি','শুক্রবার','শনিবার'];
+  document.getElementById('todayDate').textContent = days[d.getDay()];
+
+  renderRecentTable();
+  renderViewsChart();
+}
+
+// ===== VIEWS CHART =====
+function renderViewsChart() {
+  const data = [45, 72, 58, 91, 63, 84, 110];
+  const days = ['সো', 'মঙ্', 'বু', 'বৃ', 'শু', 'শ', 'র'];
+  const max = Math.max(...data);
+  const el = document.getElementById('viewsChart');
+  if (!el) return;
+  el.innerHTML = data.map((v, i) => `
+    <div class="chart-bar-wrap">
+      <div style="flex:1;display:flex;align-items:flex-end;width:100%;">
+        <div class="chart-bar" style="height:${(v/max)*100}%;"></div>
+      </div>
+      <div class="chart-bar-label">${days[i]}</div>
+    </div>
+  `).join('');
+}
+
+// ===== RECENT STORIES TABLE =====
+function renderRecentTable() {
+  const stories = getStories().slice(0, 5);
+  const tbody = document.getElementById('recentStoriesTable');
+  if (!tbody) return;
+  tbody.innerHTML = stories.map(s => `
+    <tr>
+      <td class="td-title"><span title="${s.title}">${s.title}</span></td>
+      <td>${s.author}</td>
+      <td><span class="badge status-published">${s.category}</span></td>
+      <td>${s.views}</td>
+      <td><span class="status ${s.status === 'draft' ? 'status-draft' : 'status-published'}">${s.status === 'draft' ? 'ড্রাফট' : 'প্রকাশিত'}</span></td>
+      <td class="td-actions">
+        <button class="btn btn-outline btn-sm" onclick="editStory(${s.id})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${s.id})">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== ALL STORIES TABLE =====
+let filteredStories = [];
+function renderStoriesTable() {
+  filteredStories = getStories();
+  renderFilteredTable(filteredStories);
+  document.getElementById('storyCount').textContent = filteredStories.length;
+}
+
+function filterStories() {
+  const q = document.getElementById('storySearch')?.value.toLowerCase() || '';
+  const cat = document.getElementById('catFilter')?.value || '';
+  filteredStories = getStories().filter(s => {
+    const matchQ = !q || s.title.toLowerCase().includes(q) || s.author.toLowerCase().includes(q);
+    const matchCat = !cat || s.category === cat;
+    return matchQ && matchCat;
+  });
+  renderFilteredTable(filteredStories);
+  document.getElementById('storyCount').textContent = filteredStories.length;
+}
+
+function renderFilteredTable(stories) {
+  const tbody = document.getElementById('allStoriesTable');
+  if (!tbody) return;
+  if (stories.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">😔</div><h3>কোনো গল্প পাওয়া যায়নি</h3></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = stories.map((s, i) => `
+    <tr>
+      <td style="color:var(--text-muted);font-size:13px;">${i+1}</td>
+      <td class="td-title"><span title="${s.title}">${s.title}</span></td>
+      <td>${s.author}</td>
+      <td><span class="status status-published">${s.category}</span></td>
+      <td>${s.views}</td>
+      <td>${s.readTime}</td>
+      <td><span class="status ${s.status === 'draft' ? 'status-draft' : 'status-published'}">${s.status === 'draft' ? 'ড্রাফট' : 'প্রকাশিত'}</span></td>
+      <td class="td-actions">
+        <button class="btn btn-outline btn-sm" onclick="editStory(${s.id})">✏️ এডিট</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${s.id})">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== STORY FORM =====
+function resetStoryForm() {
+  document.getElementById('editStoryId').value = '';
+  document.getElementById('storyFormTitle').textContent = '✍️ নতুন গল্প লিখুন';
+  ['storyTitle','storyAuthor','storyExcerpt','storyContent','storyThumb','storyTags','storyReadTime'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('storyCategory').value = 'রোমান্টিক';
+  document.getElementById('storyStatus').value = 'published';
+  document.getElementById('storyFeatured').value = 'false';
+}
+
+function editStory(id) {
+  const stories = getStories();
+  const s = stories.find(x => x.id === id);
+  if (!s) return;
+
+  showPage('addStory', null);
+  document.getElementById('storyFormTitle').textContent = '✏️ গল্প এডিট করুন';
+  document.getElementById('editStoryId').value = id;
+  document.getElementById('storyTitle').value = s.title;
+  document.getElementById('storyAuthor').value = s.author;
+  document.getElementById('storyExcerpt').value = s.excerpt;
+  document.getElementById('storyContent').value = s.content || '';
+  document.getElementById('storyThumb').value = s.thumbnail || '';
+  document.getElementById('storyTags').value = (s.tags || []).join(', ');
+  document.getElementById('storyReadTime').value = s.readTime || '';
+  document.getElementById('storyCategory').value = s.category;
+  document.getElementById('storyStatus').value = s.status || 'published';
+  document.getElementById('storyFeatured').value = s.featured ? 'true' : 'false';
+}
+
+function saveStory() {
+  const title = document.getElementById('storyTitle').value.trim();
+  const author = document.getElementById('storyAuthor').value.trim();
+  const excerpt = document.getElementById('storyExcerpt').value.trim();
+  const content = document.getElementById('storyContent').value.trim();
+
+  if (!title || !author || !excerpt) {
+    showToast('❌ শিরোনাম, লেখক ও বিবরণ আবশ্যক!', 'error');
+    return;
+  }
+
+  const stories = getStories();
+  const editId = parseInt(document.getElementById('editStoryId').value);
+  const tagsRaw = document.getElementById('storyTags').value;
+  const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+  const thumb = document.getElementById('storyThumb').value.trim();
+  const now = new Date();
+  const banglaDate = `${now.getDate()} ${['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'][now.getMonth()]}, ${now.getFullYear()}`;
+
+  const storyData = {
+    title,
+    author,
+    excerpt,
+    content: content ? `<p>${content.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}</p>` : '<p>গল্প শীঘ্রই আসছে...</p>',
+    category: document.getElementById('storyCategory').value,
+    readTime: document.getElementById('storyReadTime').value || '৫ মিনিট',
+    thumbnail: thumb || `https://picsum.photos/seed/story${Date.now()}/600/400`,
+    tags,
+    status: document.getElementById('storyStatus').value,
+    featured: document.getElementById('storyFeatured').value === 'true',
+    views: '০',
+    date: banglaDate,
+    slug: title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || `story-${Date.now()}`
+  };
+
+  if (editId) {
+    const idx = stories.findIndex(s => s.id === editId);
+    if (idx >= 0) {
+      stories[idx] = { ...stories[idx], ...storyData };
+      showToast('✅ গল্প আপডেট করা হয়েছে!');
+    }
+  } else {
+    const newId = Math.max(0, ...stories.map(s => s.id)) + 1;
+    stories.unshift({ id: newId, ...storyData });
+    showToast('✅ নতুন গল্প প্রকাশিত হয়েছে!');
+  }
+
+  saveStories(stories);
+  document.getElementById('totalStories').textContent = stories.length;
+  document.getElementById('storyBadge').textContent = stories.length;
+  showPage('stories', null);
+  renderStoriesTable();
+}
+
+// ===== QUICK ADD =====
+function quickAddStory() {
+  const title = document.getElementById('quickTitle').value.trim();
+  const excerpt = document.getElementById('quickExcerpt').value.trim();
+  const cat = document.getElementById('quickCat').value;
+  if (!title) { showToast('❌ শিরোনাম দিন!', 'error'); return; }
+  const stories = getStories();
+  const newId = Math.max(0, ...stories.map(s => s.id)) + 1;
+  stories.unshift({
+    id: newId, title, excerpt: excerpt || 'শীঘ্রই আসছে...',
+    author: 'অজানা', category: cat, readTime: '৫ মিনিট',
+    thumbnail: `https://picsum.photos/seed/story${newId}/600/400`,
+    tags: [], views: '০', featured: false, status: 'draft',
+    date: 'আজ', slug: `draft-${newId}`, content: '<p>গল্প শীঘ্রই আসছে...</p>'
+  });
+  saveStories(stories);
+  document.getElementById('quickTitle').value = '';
+  document.getElementById('quickExcerpt').value = '';
+  document.getElementById('totalStories').textContent = stories.length;
+  document.getElementById('storyBadge').textContent = stories.length;
+  showToast('✅ ড্রাফট গল্প যোগ হয়েছে!');
+  renderRecentTable();
+}
+
+// ===== DELETE =====
+let deleteTargetId = null;
+function confirmDelete(id) {
+  deleteTargetId = id;
+  openModal('confirmModal');
+  document.getElementById('confirmDeleteBtn').onclick = () => {
+    const stories = getStories().filter(s => s.id !== deleteTargetId);
+    saveStories(stories);
+    closeModal('confirmModal');
+    renderStoriesTable();
+    renderRecentTable();
+    document.getElementById('totalStories').textContent = stories.length;
+    document.getElementById('storyBadge').textContent = stories.length;
+    showToast('🗑️ গল্প মুছে ফেলা হয়েছে!', 'warning');
+  };
+}
+
+// ===== CATEGORIES =====
+function renderCatGrid() {
+  const cats = getCats();
+  const stories = getStories();
+  const el = document.getElementById('catGrid');
+  if (!el) return;
+  el.innerHTML = cats.map((c, i) => `
+    <div class="cat-card">
+      <div class="cat-card-left">
+        <span class="cat-icon">${c.icon}</span>
+        <div>
+          <div class="cat-name">${c.name}</div>
+          <div class="cat-count">${stories.filter(s => s.category === c.name).length}টি গল্প</div>
+        </div>
+      </div>
+      <div class="cat-actions">
+        <button class="btn btn-danger btn-sm" onclick="deleteCat(${i})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openAddCatModal() {
+  document.getElementById('newCatName').value = '';
+  document.getElementById('newCatIcon').value = '';
+  openModal('addCatModal');
+}
+
+function addCategory() {
+  const name = document.getElementById('newCatName').value.trim();
+  const icon = document.getElementById('newCatIcon').value.trim() || '📁';
+  if (!name) { showToast('❌ ক্যাটাগরির নাম দিন!', 'error'); return; }
+  const cats = getCats();
+  cats.push({ name, icon, count: 0 });
+  saveCats(cats);
+  closeModal('addCatModal');
+  renderCatGrid();
+  document.getElementById('totalCats').textContent = cats.length;
+  showToast('✅ নতুন ক্যাটাগরি যোগ হয়েছে!');
+}
+
+function deleteCat(idx) {
+  const cats = getCats();
+  cats.splice(idx, 1);
+  saveCats(cats);
+  renderCatGrid();
+  document.getElementById('totalCats').textContent = cats.length;
+  showToast('🗑️ ক্যাটাগরি মুছে ফেলা হয়েছে!', 'warning');
+}
+
+// ===== SETTINGS =====
+function saveSettings() {
+  showToast('✅ সেটিংস সংরক্ষণ করা হয়েছে!');
+}
+
+function changePassword() {
+  const current = document.getElementById('currentPass').value;
+  const newp = document.getElementById('newPass').value;
+  const confirm = document.getElementById('confirmPass').value;
+  if (current !== adminPassword) { showToast('❌ বর্তমান পাসওয়ার্ড ভুল!', 'error'); return; }
+  if (newp.length < 6) { showToast('❌ নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!', 'error'); return; }
+  if (newp !== confirm) { showToast('❌ পাসওয়ার্ড দুটো মিলছে না!', 'error'); return; }
+  adminPassword = newp;
+  localStorage.setItem('gk_password', newp);
+  document.getElementById('currentPass').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('confirmPass').value = '';
+  showToast('✅ পাসওয়ার্ড পরিবর্তন হয়েছে!');
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// ===== MOBILE SIDEBAR =====
+function toggleSidebar() {
+  const sb = document.getElementById('adminSidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.style.display = sb.classList.contains('open') ? 'block' : 'none';
+}
+
+// ===== TOAST =====
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type !== 'success' ? type : ''}`;
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(40px)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+</script>
+
+<!-- MENU MANAGER -->
+<div class="section-card">
+  <div class="section-card-header">
+    <div class="section-card-title">📌 মেনু ম্যানেজার (CMS)</div>
+  </div>
+
+  <input id="menuName" placeholder="Menu Name" class="input-field">
+  <input id="menuLink" placeholder="Menu Link" class="input-field">
+
+  <button class="btn btn-primary" onclick="
+    addMenu(
+      document.getElementById('menuName').value,
+      document.getElementById('menuLink').value
+    );
+    renderMenuAdmin();
+  ">➕ Add Menu</button>
+
+  <div id="menuAdminList"></div>
+</div>
+
+<script src="../js/menu.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  if(typeof initMenuAdmin === 'function') initMenuAdmin();
+});
+</script>
+
+</body>
+</html>
